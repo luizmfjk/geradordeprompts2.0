@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Prompts Profissional - AI Creative Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        surface: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { scrollbar-width: thin; scrollbar-color: #6366f1 #1e293b; }
+        *::-webkit-scrollbar { width: 8px; }
+        *::-webkit-scrollbar-track { background: #1e293b; }
+        *::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(99, 102, 241, 0.2); }
+        .gradient-text { background: linear-gradient(135deg, #6366f1, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glow { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+        .tab-active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+        .camera-angle { transition: all 0.3s ease; cursor: pointer; }
+        .camera-angle:hover { transform: scale(1.05); }
+        .camera-angle.selected { border-color: #6366f1; box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+        .fade-in { animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-darker text-gray-100 min-h-screen">
+    <header class="glass sticky top-0 z-50 border-b border-primary/20">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                        <i class="fas fa-magic text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold gradient-text">AI Creative Studio</h1>
+                        <p class="text-xs text-gray-400">Gerador de Prompts Profissional</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="clearAll()" class="px-4 py-2 rounded-lg bg-surface hover:bg-red-500/20 text-gray-300 hover:text-red-400 transition text-sm">
+                        <i class="fas fa-trash-alt mr-2"></i>Limpar
+                    </button>
+                    <button onclick="copyResult()" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary/80 text-white transition text-sm glow">
+                        <i class="fas fa-copy mr-2"></i>Copiar Resultado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Sidebar -->
+            <div class="lg:col-span-1 space-y-2">
+                <div class="glass rounded-xl p-4">
+                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Tipo de Prompt</h3>
+                    <nav class="space-y-1">
+                        <button onclick="showTab('video')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="video">
+                            <i class="fas fa-video text-primary"></i><span>Prompt para Vídeo</span>
+                        </button>
+                        <button onclick="showTab('imagem')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="imagem">
+                            <i class="fas fa-image text-secondary"></i><span>Prompt para Imagem</span>
+                        </button>
+                        <button onclick="showTab('storyboard')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="storyboard">
+                            <i class="fas fa-film text-accent"></i><span>Storyboard Sequencial</span>
+                        </button>
+                        <button onclick="showTab('ultrareal')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="ultrareal">
+                            <i class="fas fa-gem text-cyan-400"></i><span>Imagem Ultra Realista</span>
+                        </button>
+                        <button onclick="showTab('cinematic')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="cinematic">
+                            <i class="fas fa-camera-movie text-orange-400"></i><span>Prompt Cinematográfico</span>
+                        </button>
+                        <button onclick="showTab('negativo')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="negativo">
+                            <i class="fas fa-ban text-red-400"></i><span>Prompt com Restrições</span>
+                        </button>
+                        <button onclick="showTab('referencia')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="referencia">
+                            <i class="fas fa-link text-green-400"></i><span>Prompt com Referência</span>
+                        </button>
+                        <button onclick="showTab('estilo')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="estilo">
+                            <i class="fas fa-palette text-pink-400"></i><span>Prompt de Estilo</span>
+                        </button>
+                        <button onclick="showTab('narrativo')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="narrativo">
+                            <i class="fas fa-book text-yellow-400"></i><span>Prompt Narrativo</span>
+                        </button>
+                        <button onclick="showTab('multimodal')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="multimodal">
+                            <i class="fas fa-layer-group text-indigo-400"></i><span>Prompt Multimodal</span>
+                        </button>
+                        <button onclick="showTab('hibrido')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="hibrido">
+                            <i class="fas fa-flask text-teal-400"></i><span>Prompt Híbrido</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="glass rounded-xl p-4 mt-4 border border-accent/30">
+                    <h3 class="text-sm font-semibold text-accent uppercase tracking-wider mb-3"><i class="fas fa-scroll mr-2"></i>Gerador de Roteiros</h3>
+                    <nav class="space-y-1">
+                        <button onclick="showTab('roteiro-historia')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="roteiro-historia">
+                            <i class="fas fa-book-open text-purple-400"></i><span>História/Conto</span>
+                        </button>
+                        <button onclick="showTab('roteiro-clipe')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="roteiro-clipe">
+                            <i class="fas fa-music text-blue-400"></i><span>Clipe Musical</span>
+                        </button>
+                        <button onclick="showTab('roteiro-comercial')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="roteiro-comercial">
+                            <i class="fas fa-tv text-green-400"></i><span>Comercial</span>
+                        </button>
+                        <button onclick="showTab('roteiro-anuncio')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="roteiro-anuncio">
+                            <i class="fas fa-bullhorn text-red-400"></i><span>Anúncio</span>
+                        </button>
+                        <button onclick="showTab('roteiro-marketing')" class="tab-btn w-full text-left px-4 py-3 rounded-lg hover:bg-surface transition flex items-center gap-3" data-tab="roteiro-marketing">
+                            <i class="fas fa-chart-line text-yellow-400"></i><span>Marketing</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Camera Angles -->
+                <div class="glass rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-4 cursor-pointer" onclick="toggleCameraAngles()">
+                        <h2 class="text-lg font-semibold flex items-center gap-2"><i class="fas fa-camera text-primary"></i>Ângulos e Câmeras</h2>
+                        <i class="fas fa-chevron-down transition-transform" id="cameraToggleIcon"></i>
+                    </div>
+                    <div id="cameraAnglesSection" class="hidden">
+                        <p class="text-sm text-gray-400 mb-4">Selecione um ângulo para incluir no seu prompt:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('eye-level', 'Eye Level Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-arrows-alt-h text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Eye Level</h4><p class="text-xs text-gray-500 mt-1">Nível dos olhos</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('low-angle', 'Low Angle Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-arrow-up text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Low Angle</h4><p class="text-xs text-gray-500 mt-1">Contrapicado</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('high-angle', 'High Angle Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-arrow-down text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">High Angle</h4><p class="text-xs text-gray-500 mt-1">Picado</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('dutch-angle', 'Dutch Angle')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center transform rotate-12"><i class="fas fa-square text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Dutch Angle</h4><p class="text-xs text-gray-500 mt-1">Inclinado</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('overhead', 'Overhead Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-dot-circle text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Overhead</h4><p class="text-xs text-gray-500 mt-1">Vista de cima</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('wormseye', 'Worms Eye View')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-circle text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Worm's Eye</h4><p class="text-xs text-gray-500 mt-1">Vista de baixo</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('closeup', 'Close-Up')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-user-circle text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Close-Up</h4><p class="text-xs text-gray-500 mt-1">Plano próximo</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('extreme-closeup', 'Extreme Close-Up')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-search text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Extreme Close-Up</h4><p class="text-xs text-gray-500 mt-1">Plano detalhe</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('medium-shot', 'Medium Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-user text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Medium Shot</h4><p class="text-xs text-gray-500 mt-1">Plano médio</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('long-shot', 'Long Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-mountain text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Long Shot</h4><p class="text-xs text-gray-500 mt-1">Plano geral</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('tracking', 'Tracking Shot')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-arrows-alt-h text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Tracking</h4><p class="text-xs text-gray-500 mt-1">Movimento</p>
+                            </div>
+                            <div class="camera-angle glass rounded-lg p-4 text-center border-2 border-transparent" onclick="selectCamera('dolly-zoom', 'Dolly Zoom')">
+                                <div class="h-20 bg-gradient-to-br from-gray-700 to-gray-600 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-expand-arrows-alt text-3xl text-gray-400"></i></div>
+                                <h4 class="font-medium text-sm">Dolly Zoom</h4><p class="text-xs text-gray-500 mt-1">Efeito Vertigo</p>
+                            </div>
+                        </div>
+                        <div id="selectedCamera" class="mt-4 p-3 bg-primary/20 rounded-lg hidden">
+                            <span class="text-sm text-primary"><i class="fas fa-check mr-2"></i>Ângulo selecionado: <span id="cameraName"></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forms -->
+                <div id="formsContainer" class="space-y-6">
+                    <!-- Video Form -->
+                    <div id="video" class="tab-content fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-video text-primary"></i>Prompt para Vídeo</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Assunto/Cena Principal</label><input type="text" id="videoSubject" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Um leão caminhando na savana ao pôr do sol"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Duração</label><select id="videoDuration" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>5 segundos</option><option>10 segundos</option><option>15 segundos</option><option>30 segundos</option><option>1 minuto</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Estilo de Movimento</label><select id="videoMotion" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Lento e suave</option><option>Rápido e dinâmico</option><option>Cinematográfico</option><option>Documental</option><option>Experimental</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Iluminação</label><select id="videoLighting" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Golden Hour</option><option>Blue Hour</option><option>Luz natural do dia</option><option>Contra-luz dramática</option><option>Luz de neon/cidade</option><option>Luz de velas/fogo</option><option>Iluminação de estúdio</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Detalhes Adicionais</label><textarea id="videoDetails" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva movimentos específicos, transições, efeitos..."></textarea></div>
+                                <button onclick="generateVideoPrompt()" class="w-full py-3 bg-gradient-to-r from-primary to-secondary rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt de Vídeo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Form -->
+                    <div id="imagem" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-image text-secondary"></i>Prompt para Imagem</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Descrição Principal</label><input type="text" id="imgSubject" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Uma casa de campo abandonada coberta de hera"></div>
+                                <div class="grid md:grid-cols-3 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Estilo Artístico</label><select id="imgStyle" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Realista</option><option>Digital Art</option><option>Oil Painting</option><option>Watercolor</option><option>Pencil Sketch</option><option>Anime/Manga</option><option>Concept Art</option><option>3D Render</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Proporção</label><select id="imgRatio" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>1:1 (Quadrado)</option><option>16:9 (Panorâmico)</option><option>9:16 (Retrato)</option><option>4:3 (Padrão)</option><option>3:2 (Foto)</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Qualidade</label><select id="imgQuality" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>8K Ultra HD</option><option>4K</option><option>2K</option><option>HD</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Paleta de Cores</label><select id="imgColors" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Cores vibrantes e saturadas</option><option>Tons pastel suaves</option><option>Monocromático preto e branco</option><option>Sepia/vintage</option><option>Cores quentes</option><option>Cores frias</option><option>Esquema complementar</option><option>Alto contraste</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Detalhes e Modificadores</label><textarea id="imgDetails" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Detalhes específicos, texturas, elementos adicionais..."></textarea></div>
+                                <button onclick="generateImagePrompt()" class="w-full py-3 bg-gradient-to-r from-secondary to-accent rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt de Imagem</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Storyboard Form -->
+                    <div id="storyboard" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-film text-accent"></i>Storyboard Sequencial</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Título/Conceito da Cena</label><input type="text" id="sbTitle" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: A chegada do herói à cidade"></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Número de Quadros</label><input type="number" id="sbFrames" min="3" max="12" value="6" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Descrição da Narrativa</label><textarea id="sbNarrative" rows="4" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva a sequência completa da cena..."></textarea></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tom/Atmosfera</label><select id="sbMood" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Dramático</option><option>Comédia</option><option>Suspenso</option><option>Romântico</option><option>Ação</option><option>Terror</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Estilo Visual</label><select id="sbStyle" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Storyboard tradicional</option><option>Ilustração detalhada</option><option>Concept art</option><option>Thumbnail sketch</option></select></div>
+                                </div>
+                                <button onclick="generateStoryboard()" class="w-full py-3 bg-gradient-to-r from-accent to-primary rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Storyboard</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ultra Realistic Form -->
+                    <div id="ultrareal" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-gem text-cyan-400"></i>Imagem Ultra Realista</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Sujeito Principal</label><input type="text" id="realSubject" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Retrato de uma idosa com rugas marcantes"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tipo de Câmera</label><select id="realCamera" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Sony A7R IV</option><option>Canon EOS R5</option><option>Nikon Z9</option><option>Leica M11</option><option>Hasselblad X2D</option><option>Fujifilm GFX 100S</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Lente</label><select id="realLens" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>85mm f/1.4 (retrato)</option><option>50mm f/1.2 (standard)</option><option>35mm f/1.4 (angular)</option><option>135mm f/2 (tele)</option><option>24-70mm f/2.8 (zoom)</option><option>Macro 100mm f/2.8</option></select></div>
+                                </div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Configurações</label><select id="realSettings" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>f/1.4, 1/200s, ISO 100</option><option>f/2.8, 1/500s, ISO 200</option><option>f/4, 1/125s, ISO 400</option><option>f/8, 1/60s, ISO 800</option><option>f/1.8, 1/1000s, ISO 50</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Iluminação</label><select id="realLight" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Luz natural de janela</option><option>Softbox profissional</option><option>Ring light</option><option>Luz dourada do pôr do sol</option><option>Iluminação de estúdio com 3 pontos</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Detalhes de Textura e Material</label><textarea id="realDetails" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva texturas específicas: pele, tecidos, materiais..."></textarea></div>
+                                <button onclick="generateUltraReal()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt Ultra Realista</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cinematic Form -->
+                    <div id="cinematic" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-camera-movie text-orange-400"></i>Prompt Cinematográfico</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Cena/Enquadramento</label><input type="text" id="cinScene" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Cavaleiro solitário em montanhas nebulosas"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Referência de Filme</label><select id="cinRef" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Blade Runner 2049</option><option>Mad Max: Fury Road</option><option>Interstellar</option><option>The Grand Budapest Hotel</option><option>Dune</option><option>The Dark Knight</option><option>Inception</option><option>Pans Labyrinth</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Diretor de Fotografia</label><select id="cinDOP" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Roger Deakins</option><option>Emmanuel Lubezki</option><option>Hoyte van Hoytema</option><option>Robert Richardson</option><option>Janusz Kaminski</option></select></div>
+                                </div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Rácio de Aspecto</label><select id="cinRatio" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Cinemascope 2.39:1</option><option>Widescreen 1.85:1</option><option>IMAX 1.43:1</option><option>Standard 16:9</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tipo de Tomada</label><select id="cinShot" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Estabelecedora</option><option>Plano Geral</option><option>Plano Médio</option><option>Close-Up</option><option>Extreme Close-Up</option><option>Over the Shoulder</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Paleta de Cores (Color Grading)</label><select id="cinColor" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Teal and Orange</option><option>Desaturado/Muted</option><option>Alto contraste noir</option><option>Cores vibrantes saturadas</option><option>Monocromático</option><option>Sepia vintage</option></select></div>
+                                <button onclick="generateCinematic()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt Cinematográfico</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Negative Prompt Form -->
+                    <div id="negativo" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-ban text-red-400"></i>Prompt com Restrições (Negative)</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Prompt Positivo (O que você quer)</label><textarea id="negPositive" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva o que você quer gerar..."></textarea></div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Elementos a EXCLUIR (Negative Prompt)</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="blurry, out of focus"><span class="text-sm">Borrado/Desfocado</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="low quality, pixelated"><span class="text-sm">Baixa Qualidade</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="deformed, ugly, disfigured"><span class="text-sm">Deformado/Feio</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="extra limbs, extra fingers"><span class="text-sm">Membros Extras</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="bad anatomy, wrong proportions"><span class="text-sm">Anatomia Ruim</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="watermark, signature, text"><span class="text-sm">Marca d'água/Texto</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="noise, grain, artifacts"><span class="text-sm">Ruído/Artefatos</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="duplicate, cloned"><span class="text-sm">Duplicado/Clonado</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer hover:bg-red-500/20"><input type="checkbox" class="negItem" value="cartoon, anime, 3d render"><span class="text-sm">Estilos Indesejados</span></label>
+                                    </div>
+                                    <textarea id="negCustom" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Outros elementos para excluir (separados por vírgula)..."></textarea>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Regras Específicas</label><textarea id="negRules" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Regras adicionais..."></textarea></div>
+                                <button onclick="generateNegativePrompt()" class="w-full py-3 bg-gradient-to-r from-red-500 to-pink-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt com Restrições</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reference Image Form -->
+                    <div id="referencia" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-link text-green-400"></i>Prompt com Imagem de Referência</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">URL da Imagem de Referência</label><input type="text" id="refUrl" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="https://exemplo.com/imagem.jpg"></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Descrição do que manter da referência</label><select id="refKeep" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Composição e layout</option><option>Paleta de cores</option><option>Estilo artístico</option><option>Iluminação e atmosfera</option><option>Pose e estrutura</option><option>Texturas e materiais</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Modificações Desejadas</label><textarea id="refChanges" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="O que você quer mudar ou adicionar..."></textarea></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Força da Influência</label><select id="refStrength" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Leve (inspiração sutil)</option><option>Média (balanceada)</option><option>Forte (próximo à referência)</option><option>Máxima (replicação)</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tipo de Saída</label><select id="refOutput" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Imagem estática</option><option>Variação criativa</option><option>Estilo transferido</option><option>Reinterpretação</option></select></div>
+                                </div>
+                                <button onclick="generateReferencePrompt()" class="w-full py-3 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt com Referência</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Style Prompt Form -->
+                    <div id="estilo" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-palette text-pink-400"></i>Prompt de Estilo</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Sujeito Base</label><input type="text" id="styleSubject" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Uma cidade futurista"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Movimento Artístico</label><select id="styleMovement" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Impressionismo</option><option>Surrealismo</option><option>Art Nouveau</option><option>Art Deco</option><option>Cubismo</option><option>Expressionismo</option><option>Realismo</option><option>Barroco</option><option>Renascimento</option><option>Pop Art</option><option>Minimalismo</option><option>Cyberpunk</option><option>Steampunk</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Artista de Referência</label><select id="styleArtist" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Nenhum específico</option><option>Van Gogh</option><option>Salvador Dalí</option><option>Pablo Picasso</option><option>Leonardo da Vinci</option><option>Frida Kahlo</option><option>Andy Warhol</option><option>Hayao Miyazaki</option><option>James Jean</option><option>Greg Rutkowski</option><option>Alphonse Mucha</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Técnica/Medium</label><select id="styleMedium" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Pintura a óleo</option><option>Aquarela</option><option>Acrylic painting</option><option>Digital painting</option><option>Charcoal sketch</option><option>Ink illustration</option><option>3D render</option><option>Collage</option><option>Mixed media</option></select></div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Características do Estilo</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="bold brushstrokes"><span class="text-sm">Pinceladas ousadas</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="intricate details"><span class="text-sm">Detalhes intrincados</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="vibrant colors"><span class="text-sm">Cores vibrantes</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="soft edges"><span class="text-sm">Bordas suaves</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="geometric shapes"><span class="text-sm">Formas geométricas</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="dreamlike atmosphere"><span class="text-sm">Atmosfera onírica</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="high contrast"><span class="text-sm">Alto contraste</span></label>
+                                        <label class="flex items-center gap-2 p-2 bg-surface rounded cursor-pointer"><input type="checkbox" class="styleFeature" value="textured surface"><span class="text-sm">Superfície texturizada</span></label>
+                                    </div>
+                                </div>
+                                <button onclick="generateStylePrompt()" class="w-full py-3 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt de Estilo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Narrative Prompt Form -->
+                    <div id="narrativo" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-book text-yellow-400"></i>Prompt Narrativo</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Tema/Cenário</label><input type="text" id="narTheme" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Uma jornada de autodescoberta em um mundo pós-apocalíptico"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Protagonista</label><input type="text" id="narProtagonist" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva o personagem principal"></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Conflito Central</label><input type="text" id="narConflict" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Qual é o desafio principal?"></div>
+                                </div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tom Narrativo</label><select id="narTone" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Épico e heroico</option><option>Sombrio e misterioso</option><option>Leve e humorístico</option><option>Melancólico e reflexivo</option><option>Tenso e suspense</option><option>Romântico e emotivo</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Ponto de Vista</label><select id="narPOV" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Primeira pessoa</option><option>Terceira pessoa limitada</option><option>Terceira pessoa onisciente</option><option>Segunda pessoa</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Elementos Chave da História</label><textarea id="narElements" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Cenários importantes, personagens secundários, eventos cruciais..."></textarea></div>
+                                <button onclick="generateNarrativePrompt()" class="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt Narrativo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multimodal Prompt Form -->
+                    <div id="multimodal" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-layer-group text-indigo-400"></i>Prompt Multimodal</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Conceito Principal</label><input type="text" id="mmConcept" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Apresentação de produto tecnológico"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Componente Visual</label><select id="mmVisual" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Imagem estática</option><option>Animação 2D</option><option>Animação 3D</option><option>Motion graphics</option><option>Vídeo live-action</option><option>Infográfico</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Componente de Texto</label><select id="mmText" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Narração falada</option><option>Legendas/Captions</option><option>Texto na tela</option><option>Transcrição</option><option>Sem texto</option></select></div>
+                                </div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Componente de Áudio</label><select id="mmAudio" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Música de fundo</option><option>Sound design</option><option>Narração em voz</option><option>Efeitos sonoros</option><option>Ambiente/Atmosfera</option><option>Silêncio</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Interatividade</label><select id="mmInteractive" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Estático (sem interação)</option><option>Clique/Toque</option><option>Scroll/Arraste</option><option>Hover/Sobrepor</option><option>Input de voz</option><option>Gestos</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Integração entre Modalidades</label><textarea id="mmIntegration" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Como os diferentes elementos devem trabalhar juntos?"></textarea></div>
+                                <button onclick="generateMultimodalPrompt()" class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt Multimodal</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hybrid Prompt Form -->
+                    <div id="hibrido" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask text-teal-400"></i>Prompt Híbrido</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Combinação de Conceitos</label><div class="grid md:grid-cols-2 gap-4"><input type="text" id="hybridConcept1" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Primeiro conceito (Ex: Cyberpunk)"><input type="text" id="hybridConcept2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Segundo conceito (Ex: Renascimento)"></div></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Razão de Mistura</label><select id="hybridRatio" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>50/50 - Equilibrado</option><option>70/30 - Predominância do primeiro</option><option>30/70 - Predominância do segundo</option><option>90/10 - Sutil influência do segundo</option><option>10/90 - Sutil influência do primeiro</option></select></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Elementos do Conceito 1</label><textarea id="hybridElements1" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Quais elementos do primeiro conceito manter?"></textarea></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Elementos do Conceito 2</label><textarea id="hybridElements2" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Quais elementos do segundo conceito incorporar?"></textarea></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Resultado Desejado</label><select id="hybridResult" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Fusão harmoniosa</option><option>Contraste intencional</option><option>Transição gradual</option><option>Colagem/Colagem</option><option>Metamorfose</option></select></div>
+                                <button onclick="generateHybridPrompt()" class="w-full py-3 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Prompt Híbrido</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Script: History Form -->
+                    <div id="roteiro-historia" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-book-open text-purple-400"></i>Roteiro: História/Conto</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Título Provisório</label><input type="text" id="histTitle" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Título da história"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Gênero</label><select id="histGenre" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Ficção Científica</option><option>Fantasia</option><option>Terror</option><option>Romance</option><option>Mistério</option><option>Aventura</option><option>Drama</option><option>Comédia</option><option>Ficção Literária</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Extensão</label><select id="histLength" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Conto curto (1.000-5.000 palavras)</option><option>Conto médio (5.000-10.000 palavras)</option><option>Noveleta (10.000-20.000 palavras)</option><option>Romance curto (20.000-50.000 palavras)</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Premissa/Enredo</label><textarea id="histPlot" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva a ideia central da história..."></textarea></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Personagens Principais</label><textarea id="histChars" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva os personagens principais..."></textarea></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Cenário/Época</label><textarea id="histSetting" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Onde e quando a história se passa?"></textarea></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Temas e Motivos</label><input type="text" id="histThemes" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Redenção, identidade, poder, amor, morte..."></div>
+                                <button onclick="generateHistoryScript()" class="w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Roteiro de História</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Script: Music Video Form -->
+                    <div id="roteiro-clipe" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-music text-blue-400"></i>Roteiro: Clipe Musical</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Nome da Música/Artista</label><input type="text" id="clipSong" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Título e artista"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Gênero Musical</label><select id="clipGenre" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Pop</option><option>Rock</option><option>Hip-Hop/Rap</option><option>Eletrônica/EDM</option><option>R&B</option><option>Country</option><option>Indie</option><option>Metal</option><option>Jazz</option><option>Clássica</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Duração</label><select id="clipDuration" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Curta (2-3 min)</option><option>Média (3-4 min)</option><option>Longa (4-5 min)</option><option>Extended (5+ min)</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Conceito Visual</label><select id="clipConcept" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Performance da banda/artista</option><option>Narrativa cinematográfica</option><option>Arte abstrata/visual</option><option>Documental/Behind the scenes</option><option>Animação</option><option>Lyric video</option><option>Mashup de estilos</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Letra/Tema da Música</label><textarea id="clipLyrics" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Cole trechos da letra ou descreva o tema..."></textarea></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Locações</label><textarea id="clipLocations" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Onde será filmado?"></textarea></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Referências Visuais</label><textarea id="clipRefs" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Clipes de referência..."></textarea></div>
+                                </div>
+                                <button onclick="generateMusicVideoScript()" class="w-full py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Roteiro de Clipe</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Script: Commercial Form -->
+                    <div id="roteiro-comercial" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-tv text-green-400"></i>Roteiro: Comercial</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Produto/Serviço</label><input type="text" id="commProduct" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="O que está sendo anunciado?"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Marca</label><input type="text" id="commBrand" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Nome da marca"></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Duração</label><select id="commDuration" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>15 segundos</option><option>30 segundos</option><option>60 segundos</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Público-Alvo</label><input type="text" id="commAudience" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Jovens adultos 18-35, classe média..."></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Proposta Única de Valor</label><textarea id="commValue" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Qual o diferencial do produto? Por que comprar?"></textarea></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Tom</label><select id="commTone" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Emocional</option><option>Humorístico</option><option>Informativo</option><option>Inspiracional</option><option>Urgente/CTA</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Call to Action</label><input type="text" id="commCTA" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Compre agora, Acesse o site..."></div>
+                                </div>
+                                <button onclick="generateCommercialScript()" class="w-full py-3 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Roteiro de Comercial</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Script: Ad Form -->
+                    <div id="roteiro-anuncio" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-bullhorn text-red-400"></i>Roteiro: Anúncio</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Plataforma</label><select id="adPlatform" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Instagram/Facebook</option><option>TikTok</option><option>YouTube</option><option>Google Ads</option><option>TV</option><option>Rádio</option><option>Outdoor/OOH</option><option>Print/Revista</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Produto/Serviço</label><input type="text" id="adProduct" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="O que está sendo anunciado?"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Objetivo</label><select id="adGoal" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Consciência de marca</option><option>Geração de leads</option><option>Conversão/Vendas</option><option>Engajamento</option><option>Tráfego</option><option>Instalação de app</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Formato</label><select id="adFormat" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Vídeo</option><option>Imagem estática</option><option>Carrossel</option><option>Stories/Reels</option><option>Banner</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Mensagem Principal</label><textarea id="adMessage" rows="2" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Qual a mensagem chave que deve ser comunicada?"></textarea></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Elementos Obrigatórios</label><input type="text" id="adElements" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Logo, slogan, hashtags, disclaimers..."></div>
+                                <button onclick="generateAdScript()" class="w-full py-3 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Roteiro de Anúncio</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Script: Marketing Form -->
+                    <div id="roteiro-marketing" class="tab-content hidden fade-in">
+                        <div class="glass rounded-xl p-6">
+                            <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-chart-line text-yellow-400"></i>Roteiro: Marketing</h2>
+                            <div class="space-y-4">
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Tipo de Campanha</label><select id="markType" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Lançamento de produto</option><option>Brand awareness</option><option>Promoção/Desconto</option><option>Evento/Webinar</option><option>Nutrição de leads</option><option>Retargeting</option><option>Seasonal/Holiday</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Marca/Produto</label><input type="text" id="markProduct" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Nome da marca ou produto"></div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Canal Principal</label><select id="markChannel" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Email marketing</option><option>Redes sociais orgânico</option><option>Paid social</option><option>Content marketing</option><option>Influencer marketing</option><option>SEO/Blog</option><option>Multicanal</option></select></div>
+                                    <div><label class="block text-sm font-medium text-gray-300 mb-2">Estágio do Funil</label><select id="markFunnel" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3"><option>Topo (Consciência)</option><option>Meio (Consideração)</option><option>Fundo (Decisão)</option><option>Pós-compra (Fidelização)</option></select></div>
+                                </div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Persona do Cliente</label><textarea id="markPersona" rows="3" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Descreva o cliente ideal: idade, interesses, dores, objetivos..."></textarea></div>
+                                <div><label class="block text-sm font-medium text-gray-300 mb-2">Objetivos e KPIs</label><input type="text" id="markKPI" class="w-full bg-surface border border-gray-700 rounded-lg px-4 py-3" placeholder="Ex: Aumentar conversão em 20%, gerar 1000 leads..."></div>
+                                <button onclick="generateMarketingScript()" class="w-full py-3 bg-gradient-to-r from-yellow-500 to-amber-500 rounded-lg font-semibold hover:opacity-90 transition"><i class="fas fa-magic mr-2"></i>Gerar Roteiro de Marketing</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Section -->
+                <div class="glass rounded-xl p-6 mt-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold flex items-center gap-2"><i class="fas fa-scroll text-primary"></i>Resultado</h2>
+                        <div class="flex gap-2">
+                            <button onclick="copyResult()" class="px-4 py-2 bg-primary/20 text-primary rounded-lg hover:bg-primary/30 transition text-sm"><i class="fas fa-copy mr-2"></i>Copiar</button>
+                            <button onclick="clearResult()" class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition text-sm"><i class="fas fa-trash mr-2"></i>Limpar</button>
+                        </div>
+                    </div>
+                    <div id="resultContainer" class="bg-surface rounded-lg p-4 min-h-[150px] border border-gray-700">
+                        <p id="resultText" class="text-gray-400 italic">O prompt gerado aparecerá aqui...</p>
+                    </div>
+                    <div id="resultStats" class="mt-3 flex gap-4 text-sm text-gray-500 hidden">
+                        <span><i class="fas fa-font mr-1"></i><span id="charCount">0</span> caracteres</span>
+                        <span><i class="fas fa-clock mr-1"></i>Gerado agora</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-primary text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fas fa-check-circle mr-2"></i><span id="toastMessage">Operação realizada!</span>
+    </div>
+
+    <script>
+        let selectedCameraAngle = '';
+        let selectedCameraDescription = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('video');
+        });
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(function(tab) { tab.classList.add('hidden'); });
+            document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('tab-active'); });
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelector('[data-tab="' + tabId + '"]').classList.add('tab-active');
+        }
+
+        function toggleCameraAngles() {
+            var section = document.getElementById('cameraAnglesSection');
+            var icon = document.getElementById('cameraToggleIcon');
+            if (section.classList.contains('hidden')) {
+                section.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                section.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function selectCamera(angle, description) {
+            document.querySelectorAll('.camera-angle').forEach(function(el) { el.classList.remove('selected'); });
+            event.currentTarget.classList.add('selected');
+            selectedCameraAngle = angle;
+            selectedCameraDescription = description;
+            document.getElementById('selectedCamera').classList.remove('hidden');
+            document.getElementById('cameraName').textContent = description;
+            showToast('Ângulo de câmera selecionado!');
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(function() { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+        }
+
+        function copyResult() {
+            var resultText = document.getElementById('resultText').textContent;
+            if (resultText && resultText !== 'O prompt gerado aparecerá aqui...') {
+                navigator.clipboard.writeText(resultText).then(function() { showToast('Prompt copiado!'); });
+            } else {
+                showToast('Nenhum prompt para copiar!');
+            }
+        }
+
+        function clearResult() {
+            document.getElementById('resultText').textContent = 'O prompt gerado aparecerá aqui...';
+            document.getElementById('resultText').classList.add('italic', 'text-gray-400');
+            document.getElementById('resultStats').classList.add('hidden');
+        }
+
+        function clearAll() {
+            clearResult();
+            document.querySelectorAll('input, textarea').forEach(function(el) { 
+                if (el.type !== 'checkbox') el.value = ''; 
+                else el.checked = false; 
+            });
+            document.querySelectorAll('select').forEach(function(el) { el.selectedIndex = 0; });
+            selectedCameraAngle = '';
+            selectedCameraDescription = '';
+            document.querySelectorAll('.camera-angle').forEach(function(el) { el.classList.remove('selected'); });
+            document.getElementById('selectedCamera').classList.add('hidden');
+            showToast('Todos os campos limpos!');
+        }
+
+        function displayResult(text) {
+            document.getElementById('resultText').textContent = text;
+            document.getElementById('resultText').classList.remove('italic', 'text-gray-400');
+            document.getElementById('resultStats').classList.remove('hidden');
+            document.getElementById('charCount').textContent = text.length;
+        }
+
+        function getCameraText() { 
+            return selectedCameraDescription ? '[' + selectedCameraDescription + '] ' : ''; 
+        }
+
+        function generateVideoPrompt() {
+            var subject = document.getElementById('videoSubject').value;
+            if (!subject) { showToast('Por favor, preencha o assunto principal!'); return; }
+            var prompt = 'Cinematic video: ' + getCameraText() + subject + '. Duration: ' + document.getElementById('videoDuration').value + '. Motion style: ' + document.getElementById('videoMotion').value + '. Lighting: ' + document.getElementById('videoLighting').value + '. ' + (document.getElementById('videoDetails').value ? 'Additional details: ' + document.getElementById('videoDetails').value + '.' : '') + ' High quality, smooth motion, professional cinematography, 4K resolution.';
+            displayResult(prompt);
+            showToast('Prompt de vídeo gerado!');
+        }
+
+        function generateImagePrompt() {
+            var subject = document.getElementById('imgSubject').value;
+            if (!subject) { showToast('Por favor, preencha a descrição principal!'); return; }
+            var prompt = getCameraText() + subject + ', rendered in ' + document.getElementById('imgStyle').value + ' style, ' + document.getElementById('imgColors').value + ', ' + document.getElementById('imgQuality').value + ' resolution, ' + document.getElementById('imgRatio').value + ' aspect ratio. ' + (document.getElementById('imgDetails').value || '') + ' Highly detailed, professional quality, masterful composition.';
+            displayResult(prompt);
+            showToast('Prompt de imagem gerado!');
+        }
+
+        function generateStoryboard() {
+            var title = document.getElementById('sbTitle').value;
+            var narrative = document.getElementById('sbNarrative').value;
+            if (!title || !narrative) { showToast('Por favor, preencha título e narrativa!'); return; }
+            var frames = document.getElementById('sbFrames').value;
+            var prompt = 'STORYBOARD: \"' + title + '\"\\n\\nFormat: ' + frames + '-frame sequential storyboard\\nMood/Atmosphere: ' + document.getElementById('sbMood').value + '\\nVisual Style: ' + document.getElementById('sbStyle').value + '\\n\\nNARRATIVE SEQUENCE:\\n' + narrative + '\\n\\nGenerate ' + frames + ' detailed frames showing:\\n';
+            for (var i = 1; i <= frames; i++) prompt += 'Frame ' + i + ': [Camera angle, action, composition details]\\n';
+            prompt += '\\nTechnical notes: Include camera movements, shot types, and transitions between frames. Maintain visual continuity and narrative flow.';
+            displayResult(prompt);
+            showToast('Storyboard gerado!');
+        }
+
+        function generateUltraReal() {
+            var subject = document.getElementById('realSubject').value;
+            if (!subject) { showToast('Por favor, preencha o sujeito principal!'); return; }
+            var prompt = 'Ultra-realistic photograph: ' + getCameraText() + subject + '. Shot on ' + document.getElementById('realCamera').value + ' with ' + document.getElementById('realLens').value + ', settings: ' + document.getElementById('realSettings').value + '. Lighting: ' + document.getElementById('realLight').value + '. ' + (document.getElementById('realDetails').value ? 'Texture details: ' + document.getElementById('realDetails').value + '.' : '') + ' Photorealistic, hyper-detailed, professional photography, sharp focus, 8K UHD.';
+            displayResult(prompt);
+            showToast('Prompt ultra realista gerado!');
+        }
+
+        function generateCinematic() {
+            var scene = document.getElementById('cinScene').value;
+            if (!scene) { showToast('Por favor, preencha a cena!'); return; }
+            var prompt = 'Cinematic shot: ' + getCameraText() + scene + '. Shot in the style of \"' + document.getElementById('cinRef').value + '\", cinematography by ' + document.getElementById('cinDOP').value + '. Aspect ratio: ' + document.getElementById('cinRatio').value + '. Shot type: ' + document.getElementById('cinShot').value + '. Color grading: ' + document.getElementById('cinColor').value + '. Film grain, anamorphic lens characteristics, professional color grading, dramatic lighting, movie still, IMAX quality.';
+            displayResult(prompt);
+            showToast('Prompt cinematográfico gerado!');
+        }
+
+        function generateNegativePrompt() {
+            var positive = document.getElementById('negPositive').value;
+            if (!positive) { showToast('Por favor, preencha o prompt positivo!'); return; }
+            var checkedItems = [];
+            document.querySelectorAll('.negItem:checked').forEach(function(cb) { checkedItems.push(cb.value); });
+            var negativePrompt = checkedItems.join(', ');
+            if (document.getElementById('negCustom').value) negativePrompt += ', ' + document.getElementById('negCustom').value;
+            var result = 'POSITIVE PROMPT:\\n' + positive + '\\n\\n';
+            if (negativePrompt) result += 'NEGATIVE PROMPT:\\n' + negativePrompt + '\\n\\n';
+            if (document.getElementById('negRules').value) result += 'RULES/CONSTRAINTS:\\n' + document.getElementById('negRules').value;
+            displayResult(result);
+            showToast('Prompt com restrições gerado!');
+        }
+
+        function generateReferencePrompt() {
+            var url = document.getElementById('refUrl').value;
+            if (!url) { showToast('Por favor, insira a URL da imagem de referência!'); return; }
+            var prompt = 'Reference Image: ' + url + '\\n\\nMaintain from reference: ' + document.getElementById('refKeep').value + '\\nInfluence strength: ' + document.getElementById('refStrength').value + '\\nOutput type: ' + document.getElementById('refOutput').value + '\\n\\nModifications: ' + (document.getElementById('refChanges').value || 'None specified') + '\\n\\nInstructions: Use the reference image as guide. Apply the specified modifications while preserving the core elements.';
+            displayResult(prompt);
+            showToast('Prompt com referência gerado!');
+        }
+
+        function generateStylePrompt() {
+            var subject = document.getElementById('styleSubject').value;
+            if (!subject) { showToast('Por favor, preencha o sujeito base!'); return; }
+            var features = [];
+            document.querySelectorAll('.styleFeature:checked').forEach(function(cb) { features.push(cb.value); });
+            var prompt = subject + ', in the style of ' + document.getElementById('styleMovement').value;
+            if (document.getElementById('styleArtist').value !== 'Nenhum específico') prompt += ' inspired by ' + document.getElementById('styleArtist').value;
+            prompt += ', executed as ' + document.getElementById('styleMedium').value;
+            if (features.length > 0) prompt += ', featuring ' + features.join(', ');
+            prompt += ', masterful execution, gallery quality, detailed craftsmanship, artistic vision.';
+            displayResult(prompt);
+            showToast('Prompt de estilo gerado!');
+        }
+
+        function generateNarrativePrompt() {
+            var theme = document.getElementById('narTheme').value;
+            if (!theme) { showToast('Por favor, preencha o tema!'); return; }
+            var prompt = 'NARRATIVE PROMPT:\\n\\nTheme/Setting: ' + theme + '\\n';
+            if (document.getElementById('narProtagonist').value) prompt += 'Protagonist: ' + document.getElementById('narProtagonist').value + '\\n';
+            if (document.getElementById('narConflict').value) prompt += 'Central Conflict: ' + document.getElementById('narConflict').value + '\\n';
+            prompt += 'Narrative Tone: ' + document.getElementById('narTone').value + '\\nPoint of View: ' + document.getElementById('narPOV').value + '\\n';
+            if (document.getElementById('narElements').value) prompt += '\\nKey Story Elements:\\n' + document.getElementById('narElements').value + '\\n';
+            prompt += '\\nInstructions: Create a compelling narrative that explores the theme through the protagonist\\'s journey. Build tension through the central conflict. Maintain consistent tone throughout.';
+            displayResult(prompt);
+            showToast('Prompt narrativo gerado!');
+        }
+
+        function generateMultimodalPrompt() {
+            var concept = document.getElementById('mmConcept').value;
+            if (!concept) { showToast('Por favor, preencha o conceito principal!'); return; }
+            var prompt = 'MULTIMODAL PROJECT: ' + concept + '\\n\\nVISUAL COMPONENT:\\n- Format: ' + document.getElementById('mmVisual').value + '\\n- Specifications: [Resolution, style, color palette]\\n\\nTEXT COMPONENT:\\n- Type: ' + document.getElementById('mmText').value + '\\n- Specifications: [Tone, length, language style]\\n\\nAUDIO COMPONENT:\\n- Type: ' + document.getElementById('mmAudio').value + '\\n- Specifications: [Mood, tempo, instrumentation]\\n\\nINTERACTIVITY:\\n- Type: ' + document.getElementById('mmInteractive').value + '\\n- User flow: [How users engage with the content]\\n\\nINTEGRATION NOTES:\\n' + (document.getElementById('mmIntegration').value || 'All components should work harmoniously.') + '\\n\\nTECHNICAL REQUIREMENTS:\\n- Cross-platform compatibility\\n- Accessibility standards\\n- Performance optimization';
+            displayResult(prompt);
+            showToast('Prompt multimodal gerado!');
+        }
+
+        function generateHybridPrompt() {
+            var concept1 = document.getElementById('hybridConcept1').value;
+            var concept2 = document.getElementById('hybridConcept2').value;
+            if (!concept1 || !concept2) { showToast('Por favor, preencha ambos os conceitos!'); return; }
+            var prompt = 'HYBRID CONCEPT: ' + concept1 + ' × ' + concept2 + '\\n\\nMIXTURE RATIO: ' + document.getElementById('hybridRatio').value + '\\n\\nFROM \"' + concept1 + '\":\\n' + (document.getElementById('hybridElements1').value || 'Core aesthetic, visual language, thematic elements') + '\\n\\nFROM \"' + concept2 + '\":\\n' + (document.getElementById('hybridElements2').value || 'Stylistic approach, technique, atmosphere') + '\\n\\nFUSION APPROACH: ' + document.getElementById('hybridResult').value + '\\n\\nCreate a harmonious blend where ' + concept1.toLowerCase() + ' serves as the foundation and ' + concept2.toLowerCase() + ' provides distinctive character. The result should feel intentional and cohesive.';
+            displayResult(prompt);
+            showToast('Prompt híbrido gerado!');
+        }
+
+        function generateHistoryScript() {
+            var plot = document.getElementById('histPlot').value;
+            if (!plot) { showToast('Por favor, preencha a premissa!'); return; }
+            var script = 'ROTEIRO: ' + (document.getElementById('histTitle').value || 'Título Provisório') + '\\nGênero: ' + document.getElementById('histGenre').value + ' | Extensão: ' + document.getElementById('histLength').value + '\\n\\n' + '='.repeat(50) + '\\n\\nPREMISSA:\\n' + plot + '\\n\\n';
+            if (document.getElementById('histChars').value) script += 'PERSONAGENS PRINCIPAIS:\\n' + document.getElementById('histChars').value + '\\n\\n';
+            if (document.getElementById('histSetting').value) script += 'CENÁRIO/EPOCA:\\n' + document.getElementById('histSetting').value + '\\n\\n';
+            if (document.getElementById('histThemes').value) script += 'TEMAS:\\n' + document.getElementById('histThemes').value + '\\n\\n';
+            script += '='.repeat(50) + '\\n\\nESTRUTURA NARRATIVA SUGERIDA:\\n\\nATO I - INTRODUÇÃO (25%)\\n- Apresentação do protagonista e mundo\\n- Incidente incitante que muda o status quo\\n- Primeiro ponto de virada: decisão de agir\\n\\nATO II - DESENVOLVIMENTO (50%)\\n- Progressão dos conflitos\\n- Revelações e complicações\\n- Ponto médio: mudança de direção\\n- Crise e momento de maior tensão\\n\\nATO III - CLIMAX E RESOLUÇÃO (25%)\\n- Climax: confronto final\\n- Resolução dos arcos\\n- Nova normalidade estabelecida\\n\\nNOTAS PARA O ESCRITOR:\\n- Mantenha a voz consistente do início ao fim\\n- Cada cena deve ter propósito (avanço ou revelação)\\n- Desenvolva subtramas que reforcem o tema principal\\n- Crie momentos de respiração entre cenas intensas';
+            displayResult(script);
+            showToast('Roteiro de história gerado!');
+        }
+
+        function generateMusicVideoScript() {
+            var song = document.getElementById('clipSong').value;
+            if (!song) { showToast('Por favor, preencha o nome da música!'); return; }
+            var script = 'ROTEIRO DE CLIPE MUSICAL\\nMúsica: ' + song + '\\nGênero: ' + document.getElementById('clipGenre').value + ' | Duração: ' + document.getElementById('clipDuration').value + '\\nConceito: ' + document.getElementById('clipConcept').value + '\\n\\n' + '='.repeat(50) + '\\n\\n';
+            if (document.getElementById('clipLyrics').value) script += 'LETRA/TEMA:\\n' + document.getElementById('clipLyrics').value + '\\n\\n';
+            if (document.getElementById('clipLocations').value) script += 'LOCAÇÕES:\\n' + document.getElementById('clipLocations').value + '\\n\\n';
+            if (document.getElementById('clipRefs').value) script += 'REFERÊNCIAS:\\n' + document.getElementById('clipRefs').value + '\\n\\n';
+            script += '='.repeat(50) + '\\n\\nSEQUÊNCIA DE CENAS:\\n\\nCENA 01 - INTRO (00:00-00:15)\\nTipo: Estabelecedora/Hook visual\\nDescrição: [Abertura impactante que estabelece o tom]\\nElementos: [Câmera, iluminação, movimento]\\n\\nCENA 02 - VERSO 1 (00:15-00:45)\\nTipo: Narrativa/Performance\\nDescrição: [Desenvolvimento da narrativa visual]\\n\\nCENA 03 - PRÉ-REFRÃO (00:45-01:00)\\nTipo: Build-up/Tensão\\nDescrição: [Aumento da energia visual]\\n\\nCENA 04 - REFRÃO (01:00-01:30)\\nTipo: Climax visual\\nDescrição: [Momento mais impactante do clipe]\\n\\nCENA 05 - VERSO 2 (01:30-02:00)\\nTipo: Variação/Desenvolvimento\\nDescrição: [Nova perspectiva ou locação]\\n\\nCENA 06 - REFRÃO FINAL (02:00-02:30)\\nTipo: Apoteose/Resolução\\nDescrição: [Versão máxima do refrão]\\n\\nCENA 07 - OUTRO (02:30-03:00)\\nTipo: Resolução/Fade out\\nDescrição: [Conclusão visual, imagem final marcante]\\n\\nNOTAS DE PRODUÇÃO:\\n- Sincronize movimentos de câmera com a batida\\n- Planeje transições que mantenham o fluxo\\n- Capture takes alternativas para opções na edição\\n- Considere versões vertical (9:16) para redes sociais';
+            displayResult(script);
+            showToast('Roteiro de clipe gerado!');
+        }
+
+        function generateCommercialScript() {
+            var product = document.getElementById('commProduct').value;
+            if (!product) { showToast('Por favor, preencha o produto/serviço!'); return; }
+            var script = 'ROTEIRO DE COMERCIAL\\nMarca: ' + (document.getElementById('commBrand').value || 'Não especificada') + ' | Duração: ' + document.getElementById('commDuration').value + '\\nProduto: ' + product + '\\nTom: ' + document.getElementById('commTone').value + '\\n\\n' + '='.repeat(50) + '\\n\\n';
+            if (document.getElementById('commAudience').value) script += 'PÚBLICO-ALVO:\\n' + document.getElementById('commAudience').value + '\\n\\n';
+            if (document.getElementById('commValue').value) script += 'PROPOSTA DE VALOR:\\n' + document.getElementById('commValue').value + '\\n\\n';
+            script += '='.repeat(50) + '\\n\\nSCRIPT:\\n\\n[00:00-00:05] HOOK/ABERTURA\\nVisual: [Imagem impactante que capture atenção]\\nÁudio: [Música/efeito sonoro + primeira frase]\\nTexto: [Headline na tela]\\n\\n[00:05-00:15] PROBLEMA/SOLUÇÃO\\nVisual: [Apresentação do produto em uso]\\nÁudio: [Voz over explicando benefícios]\\nTexto: [Benefícios principais]\\n\\n[00:15-00:25] PROVA/DEMONSTRAÇÃO\\nVisual: [Produto em ação, depoimentos, dados]\\nÁudio: [Reforço da proposta de valor]\\nTexto: [Estatísticas ou citações]\\n\\n[00:25-00:30] CALL TO ACTION\\nVisual: [Logo da marca + produto]\\nÁudio: [' + (document.getElementById('commCTA').value || 'Chamada para ação') + ']\\nTexto: [' + (document.getElementById('commCTA').value || 'CTA visual') + ' + site/contato]\\n\\nNOTAS DE PRODUÇÃO:\\n- Mantenha ritmo dinâmico adequado à duração\\n- Logo da marca deve aparecer no início e fim\\n- Use cores da identidade visual da marca\\n- Teste versões com e sem áudio (para mídias sociais)';
+            displayResult(script);
+            showToast('Roteiro de comercial gerado!');
+        }
+
+        function generateAdScript() {
+            var product = document.getElementById('adProduct').value;
+            if (!product) { showToast('Por favor, preencha o produto/serviço!'); return; }
+            var platform = document.getElementById('adPlatform').value;
+            var format = document.getElementById('adFormat').value;
+            var script = 'ROTEIRO DE ANÚNCIO - ' + platform.toUpperCase() + '\\nFormato: ' + format + ' | Objetivo: ' + document.getElementById('adGoal').value + '\\nProduto: ' + product + '\\n\\n' + '='.repeat(50) + '\\n\\n';
+            if (document.getElementById('adMessage').value) script += 'MENSAGEM PRINCIPAL:\\n' + document.getElementById('adMessage').value + '\\n\\n';
+            if (document.getElementById('adElements').value) script += 'ELEMENTOS OBRIGATÓRIOS:\\n' + document.getElementById('adElements').value + '\\n\\n';
+            script += '='.repeat(50) + '\\n\\nESTRUTURA DO ANÚNCIO:\\n\\n';
+            if (format === 'Vídeo' || format === 'Stories/Reels') {
+                script += '[0-3s] HOOK\\n- Visual: [Elemento que para o scroll]\\n- Texto: [Headline impactante]\\n\\n[3-10s] VALOR\\n- Visual: [Produto/benefício em destaque]\\n- Texto: [Explicação rápida do valor]\\n\\n[10-15s] CTA\\n- Visual: [Botão/Link destacado]\\n- Texto: [Chamada clara para ação]\\n\\n';
+            } else if (format === 'Imagem estática' || format === 'Carrossel') {
+                script += 'IMAGEM PRINCIPAL:\\n- Composição: [Regra dos terços, foco no produto]\\n- Cores: [Paleta alinhada à marca]\\n- Elementos: [Produto, modelo, background]\\n\\nCOPY/CAPTION:\\nHeadline: [Máx 40 caracteres]\\nBody: [Mensagem principal, emojis]\\nCTA: [Ação desejada]\\n\\n';
+            } else {
+                script += 'HEADLINE:\\n[Texto principal - máx 30 caracteres]\\n\\nDESCRIPTION:\\n[Texto secundário - máx 90 caracteres]\\n\\nDISPLAY URL:\\n[URL visível]\\n\\n';
+            }
+            script += 'TARGETING SUGERIDO:\\n- Interesses relacionados ao produto\\n- Comportamentos de compra similares\\n- Lookalike de clientes atuais\\n\\nMÉTRICAS DE SUCESSO:\\n- CTR (Click-Through Rate): > 1%\\n- CPC (Cost Per Click): Varia por indústria\\n- Conversão: Alinhado ao objetivo da campanha';
+            displayResult(script);
+            showToast('Roteiro de anúncio gerado!');
+        }
+
+        function generateMarketingScript() {
+            var product = document.getElementById('markProduct').value;
+            if (!product) { showToast('Por favor, preencha a marca/produto!'); return; }
+            var channel = document.getElementById('markChannel').value;
+            var script = 'ROTEIRO DE MARKETING - ' + document.getElementById('markType').value.toUpperCase() + '\\nCanal: ' + channel + ' | Funil: ' + document.getElementById('markFunnel').value + '\\nMarca/Produto: ' + product + '\\n\\n' + '='.repeat(50) + '\\n\\n';
+            if (document.getElementById('markPersona').value) script += 'PERSONA DO CLIENTE:\\n' + document.getElementById('markPersona').value + '\\n\\n';
+            if (document.getElementById('markKPI').value) script += 'OBJETIVOS E KPIs:\\n' + document.getElementById('markKPI').value + '\\n\\n';
+            script += '='.repeat(50) + '\\n\\nESTRATÉGIA DE CONTEÚDO:\\n\\nFASE 1: AWARENESS (Semanas 1-2)\\n- Objetivo: Gerar conhecimento da marca\\n- Conteúdo: Educativo, inspiracional\\n- Formatos: Blog posts, vídeos, infográficos\\n\\nFASE 2: CONSIDERAÇÃO (Semanas 3-4)\\n- Objetivo: Posicionar como solução\\n- Conteúdo: Case studies, comparações, webinars\\n- Formatos: E-books, demos, depoimentos\\n\\nFASE 3: DECISÃO (Semanas 5-6)\\n- Objetivo: Converter leads em clientes\\n- Conteúdo: Ofertas, trials, consultorias\\n- Formatos: Landing pages, emails, calls\\n\\nCALENDARIO EDITORIAL SUGERIDO:\\n- Segunda: Conteúdo educativo (blog/video)\\n- Quarta: Conteúdo de engajamento (social)\\n- Sexta: Conteúdo promocional/oferta\\n\\nCANAIS ESPECÍFICOS:\\n';
+            if (channel === 'Email marketing') {
+                script += '- Welcome series (5 emails)\\n- Newsletter semanal\\n- Drip campaigns segmentados\\n';
+            } else if (channel.indexOf('social') !== -1) {
+                script += '- Feed posts: 3x por semana\\n- Stories: Diariamente\\n- Reels/Vídeos: 2x por semana\\n';
+            } else if (channel === 'Content marketing') {
+                script += '- Blog: 2-3 posts por semana\\n- SEO: Otimização contínua\\n- Guest posts em parceiros\\n';
+            }
+            script += '\\nMÉTRICAS DE ACOMPANHAMENTO:\\n- Alcance e impressões\\n- Engajamento (likes, comments, shares)\\n- Taxa de conversão\\n- Custo por aquisição (CPA)\\n- Retorno sobre investimento (ROI)';
+            displayResult(script);
+            showToast('Roteiro de marketing gerado!');
+        }
+    </script>
+</body>
+</html>
